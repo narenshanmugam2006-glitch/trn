@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Register - Task Manager Pro</title>
+  <meta name="description" content="Create a new task management account with real-time email validity authentication">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.15), transparent 40%),
+                  radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.15), transparent 40%),
+                  var(--bg-primary);
+      padding: 1.5rem;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+
+    .auth-logo {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.6rem;
+      box-shadow: var(--shadow-glow);
+      margin-bottom: 0.75rem;
+    }
+
+    .auth-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .auth-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.75rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .auth-footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .theme-pos {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Toggle -->
+  <button class="icon-btn theme-pos" id="theme-toggle-btn" title="Toggle Theme">
+    <i class="fa-solid fa-moon"></i>
+  </button>
+
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="auth-logo">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Real-time Email Validity Authentication</p>
+    </div>
+
+    <!-- Registration Form -->
+    <form id="standalone-register-form">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="reg-name" class="form-input" placeholder="John Doe" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="reg-email" class="form-input" placeholder="john@example.com" required>
+        <!-- Real-time Email Authentication Badge -->
+        <div id="reg-email-status" class="email-status-badge"></div>
+        <!-- Typo Suggestion Helper -->
+        <div id="reg-email-typo"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem; margin-top: 1rem;">
+        <i class="fa-solid fa-user-check"></i> Register Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Sign In</a>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/email-validator.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Redirect if already logged in
+      window.authManager.redirectIfAuthenticated();
+
+      const regForm = document.getElementById('standalone-register-form');
+      const nameInput = document.getElementById('reg-name');
+      const emailInput = document.getElementById('reg-email');
+      const passInput = document.getElementById('reg-password');
+      const statusBadge = document.getElementById('reg-email-status');
+      const typoBox = document.getElementById('reg-email-typo');
+      const themeBtn = document.getElementById('theme-toggle-btn');
+
+      // Theme toggle
+      const savedTheme = localStorage.getItem('taskmanager_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('taskmanager_theme', next);
+      });
+
+      // Real-time Email Validity Feedback
+      emailInput.addEventListener('input', () => {
+        const val = window.emailValidator.validate(emailInput.value);
+
+        if (!emailInput.value.trim()) {
+          statusBadge.innerHTML = '';
+          typoBox.innerHTML = '';
+          return;
+        }
+
+        if (val.isValid) {
+          statusBadge.className = 'email-status-badge valid';
+          statusBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> Valid Email Address`;
+
+          if (val.suggestion) {
+            typoBox.innerHTML = `<div class="typo-suggestion">Did you mean <strong>${val.suggestion}</strong>?</div>`;
+            typoBox.querySelector('.typo-suggestion').addEventListener('click', () => {
+              emailInput.value = val.suggestion;
+              emailInput.dispatchEvent(new Event('input'));
+            });
+          } else {
+            typoBox.innerHTML = '';
+          }
+        } else {
+          statusBadge.className = 'email-status-badge invalid';
+          statusBadge.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${val.error}`;
+          typoBox.innerHTML = '';
+        }
+      });
+
+      // Form submit -> Validate Email & Direct Register
+      regForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = emailInput.value;
+        const name = nameInput.value;
+        const password = passInput.value;
+
+        // Check if email is valid or invalid
+        const val = window.emailValidator.validate(email);
+        if (!val.isValid) {
+          showToast(val.error, 'error');
+          return;
+        }
+
+        // Email is valid! Register directly without OTP
+        const regRes = window.authManager.register(name, email, password);
+        if (regRes.success) {
+          window.location.href = 'index.html';
+        } else {
+          showToast(regRes.message, 'error');
+        }
+      });
+
+      function showToast(msg, type = 'info', duration = 4000) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span>${msg}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+      }
+    });
+  </script>
+</body>
+</html>
