@@ -2,118 +2,32 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sign In - Task Manager Pro</title>
-  <meta name="description" content="Sign in to your task management account">
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | NexMart E-Commerce</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=3">
-
-  <style>
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.15), transparent 40%),
-                  radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.15), transparent 40%),
-                  var(--bg-primary);
-      padding: 1.5rem;
-    }
-
-    .auth-container {
-      width: 100%;
-      max-width: 440px;
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 2.5rem 2rem;
-      box-shadow: var(--shadow-lg);
-    }
-
-    .auth-brand {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 2rem;
-      text-align: center;
-    }
-
-    .auth-logo {
-      width: 52px;
-      height: 52px;
-      background: linear-gradient(135deg, var(--primary), var(--accent-purple));
-      border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 1.6rem;
-      box-shadow: var(--shadow-glow);
-      margin-bottom: 0.75rem;
-    }
-
-    .auth-title {
-      font-size: 1.6rem;
-      font-weight: 700;
-    }
-
-    .auth-subtitle {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      margin-top: 0.25rem;
-    }
-
-    .auth-footer {
-      text-align: center;
-      margin-top: 1.75rem;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .auth-footer a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .auth-footer a:hover {
-      text-decoration: underline;
-    }
-
-    .theme-pos {
-      position: absolute;
-      top: 1.5rem;
-      right: 1.5rem;
-    }
-  </style>
+  <link rel="stylesheet" href="css/styles.css?v=10">
 </head>
-<body>
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem;">
 
-  <!-- Theme Toggle -->
-  <button class="icon-btn theme-pos" id="theme-toggle-btn" title="Toggle Theme">
-    <i class="fa-solid fa-moon"></i>
-  </button>
-
-  <div class="auth-container">
-    <div class="auth-brand">
-      <div class="auth-logo">
-        <i class="fa-solid fa-layer-group"></i>
-      </div>
-      <h1 class="auth-title">Welcome Back</h1>
-      <p class="auth-subtitle">Sign in to access your task dashboard</p>
+  <div class="modal-card" style="max-width: 440px; margin: auto;">
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+      <a href="index.html" class="nav-brand" style="justify-content: center; margin-bottom: 0.5rem;">
+        <div class="nav-brand-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span>NexMart</span>
+      </a>
+      <h2 style="font-size: 1.35rem; font-weight: 800; margin-top: 0.5rem;">Welcome Back</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Sign in to access your cart, orders, and admin controls.</p>
     </div>
 
-    <form id="standalone-login-form">
+    <form id="login-form" onsubmit="handleLoginSubmit(event)">
       <div class="form-group">
         <label class="form-label">Email Address</label>
-        <input type="email" id="login-email" class="form-input" placeholder="user@example.com" required>
-        <div id="email-format-status" class="email-status-badge"></div>
+        <input type="email" id="login-email" class="form-input" placeholder="user@nexmart.com" required>
       </div>
 
       <div class="form-group">
@@ -121,99 +35,58 @@
         <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
       </div>
 
-      <div style="display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1.75rem;">
-        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
-          <i class="fa-solid fa-right-to-bracket"></i> Sign In
-        </button>
-
-        <button type="button" id="demo-login-btn" class="btn-secondary" style="width: 100%; justify-content: center; padding: 0.75rem;">
-          <i class="fa-solid fa-bolt" style="color: var(--warning);"></i> Fast Demo Account
-        </button>
-      </div>
+      <button type="submit" class="checkout-btn" style="margin-top: 1.5rem;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
     </form>
 
-    <div class="auth-footer">
-      Don't have an account? <a href="register.html">Register here</a>
+    <!-- Quick Demo Accounts Box -->
+    <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: var(--glass-border); text-align: center;">
+      <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px;">Quick Demo Accounts</span>
+      
+      <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
+        <button class="nav-btn" style="flex: 1; justify-content: center; font-size: 0.82rem;" onclick="quickLogin('demo@nexmart.com', 'user123')">
+          <i class="fa-solid fa-user"></i> Demo User
+        </button>
+        <button class="nav-btn" style="flex: 1; justify-content: center; font-size: 0.82rem; border-color: rgba(245, 158, 11, 0.4); color: var(--warning);" onclick="quickLogin('admin@nexmart.com', 'admin123')">
+          <i class="fa-solid fa-shield-halved"></i> Demo Admin
+        </button>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: var(--text-muted);">
+      Don't have an account? <a href="register.html" style="color: var(--primary); font-weight: 700;">Create one</a>
     </div>
   </div>
 
-  <div class="toast-container" id="toast-container"></div>
-
-  <script src="js/email-validator.js?v=3"></script>
-  <script src="js/auth.js?v=3"></script>
+  <script src="js/auth.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Redirect if already logged in
-      window.authManager.redirectIfAuthenticated();
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-password').value;
 
-      const loginForm = document.getElementById('standalone-login-form');
-      const emailInput = document.getElementById('login-email');
-      const statusBadge = document.getElementById('email-format-status');
-      const themeBtn = document.getElementById('theme-toggle-btn');
-      const demoBtn = document.getElementById('demo-login-btn');
-
-      // Theme toggle
-      const savedTheme = localStorage.getItem('taskmanager_theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', savedTheme);
-      themeBtn.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme');
-        const next = cur === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('taskmanager_theme', next);
-      });
-
-      // Live email validity check
-      emailInput.addEventListener('input', () => {
-        const val = window.emailValidator.validate(emailInput.value);
-        if (!emailInput.value.trim()) {
-          statusBadge.innerHTML = '';
-          return;
-        }
-        if (val.isValid) {
-          statusBadge.className = 'email-status-badge valid';
-          statusBadge.innerHTML = `<i class="fa-solid fa-check"></i> Valid Email Address`;
-        } else {
-          statusBadge.className = 'email-status-badge invalid';
-          statusBadge.innerHTML = `<i class="fa-solid fa-xmark"></i> ${val.error}`;
-        }
-      });
-
-      // Form Submit
-      loginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = emailInput.value;
-        const pass = document.getElementById('login-password').value;
-
-        // Check if email is valid or invalid
-        const val = window.emailValidator.validate(email);
-        if (!val.isValid) {
-          showToast(val.error, 'error');
-          return;
-        }
-
-        const res = window.authManager.login(email, pass);
-        if (res.success) {
-          window.location.href = 'index.html';
-        } else {
-          showToast(res.message, 'error');
-        }
-      });
-
-      // Demo Login
-      demoBtn.addEventListener('click', () => {
-        window.authManager.loginAsDemo();
-        window.location.href = 'index.html';
-      });
-
-      function showToast(msg, type = 'info') {
-        const container = document.getElementById('toast-container');
-        const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
-        toast.innerHTML = `<span>${msg}</span>`;
-        container.appendChild(toast);
-        setTimeout(() => toast.remove(), 4000);
+      const res = window.authManager.login(email, pass);
+      if (res.success) {
+        window.showToast(`Welcome back, ${res.user.name}!`, 'success');
+        setTimeout(() => {
+          if (res.user.role === 'admin') {
+            window.location.href = 'admin.html';
+          } else {
+            window.location.href = 'index.html';
+          }
+        }, 1000);
+      } else {
+        window.showToast(res.message, 'danger');
       }
-    });
+    }
+
+    function quickLogin(email, pass) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = pass;
+      handleLoginSubmit(new Event('submit'));
+    }
   </script>
 </body>
 </html>

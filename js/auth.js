@@ -1,152 +1,143 @@
-/**
- * Authentication & Authorization Manager
- * Handles Standalone Page Navigation, Login, Registration with Email Verification, and Protected Routes.
- */
+/* ==========================================================================
+   NexMart E-Commerce Web Application — Auth & Role-Based Access Engine
+   Handles User & Admin Login, Session Storage, Passphrase Validation & Guards
+   ========================================================================== */
 
 class AuthManager {
   constructor() {
-    this.currentUser = this.loadSession();
-    this.listeners = [];
+    this.userKey = 'nexmart_user';
+    this.usersKey = 'nexmart_registered_users';
+    this.initDefaultAccounts();
   }
 
-  /**
-   * Load user from localStorage
-   */
-  loadSession() {
+  initDefaultAccounts() {
+    if (!localStorage.getItem(this.usersKey)) {
+      const defaultUsers = [
+        {
+          id: 'usr-admin',
+          name: 'System Admin',
+          email: 'admin@nexmart.com',
+          password: 'admin123',
+          role: 'admin',
+          avatarInitials: 'SA'
+        },
+        {
+          id: 'usr-demo',
+          name: 'Alex Johnson',
+          email: 'demo@nexmart.com',
+          password: 'user123',
+          role: 'user',
+          avatarInitials: 'AJ'
+        }
+      ];
+      localStorage.setItem(this.usersKey, JSON.stringify(defaultUsers));
+    }
+  }
+
+  getRegisteredUsers() {
     try {
-      const saved = localStorage.getItem('taskmanager_user');
-      return saved ? JSON.parse(saved) : null;
+      return JSON.parse(localStorage.getItem(this.usersKey)) || [];
     } catch (e) {
-      console.error('Failed to load user session', e);
+      return [];
+    }
+  }
+
+  getCurrentUser() {
+    try {
+      return JSON.parse(localStorage.getItem(this.userKey));
+    } catch (e) {
       return null;
     }
   }
 
-  /**
-   * Save user session to localStorage
-   */
-  saveSession(user) {
-    this.currentUser = user;
-    if (user) {
-      localStorage.setItem('taskmanager_user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('taskmanager_user');
-    }
-    this.notifyListeners();
+  isAuthenticated() {
+    return this.getCurrentUser() !== null;
   }
 
-  /**
-   * Route Guard: Require authentication on protected pages
-   */
-  requireAuth() {
-    if (!this.currentUser) {
-      window.location.href = 'login.html';
-      return false;
-    }
-    return true;
+  isAdmin() {
+    const u = this.getCurrentUser();
+    return u && u.role === 'admin';
   }
 
-  /**
-   * Route Guard: Redirect logged-in users away from auth pages
-   */
-  redirectIfAuthenticated() {
-    if (this.currentUser) {
-      window.location.href = 'index.html';
-      return true;
-    }
-    return false;
-  }
-
-  /**
-   * Subscribe to Auth changes
-   */
-  onAuthStateChanged(callback) {
-    this.listeners.push(callback);
-    callback(this.currentUser);
-  }
-
-  notifyListeners() {
-    this.listeners.forEach(cb => cb(this.currentUser));
-  }
-
-  /**
-   * Sign in user with email & password
-   */
   login(email, password) {
-    const valResult = window.emailValidator.validate(email);
-    if (!valResult.isValid) {
-      return { success: false, message: valResult.error };
+    const users = this.getRegisteredUsers();
+    const cleanEmail = email.trim().toLowerCase();
+    
+    const user = users.find(u => u.email.toLowerCase() === cleanEmail && u.password === password);
+    
+    if (user) {
+      const sessionUser = {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        avatarInitials: user.avatarInitials || user.name.slice(0, 2).toUpperCase()
+      };
+      localStorage.setItem(this.userKey, JSON.stringify(sessionUser));
+      return { success: true, user: sessionUser };
     }
-
-    if (!password || password.length < 4) {
-      return { success: false, message: 'Password must be at least 4 characters long' };
-    }
-
-    const user = {
-      id: 'usr_' + Date.now(),
-      name: email.split('@')[0].replace('.', ' '),
-      email: email.toLowerCase(),
-      avatarInitials: email.substring(0, 2).toUpperCase(),
-      role: 'Member',
-      createdAt: new Date().toISOString()
-    };
-
-    this.saveSession(user);
-    return { success: true, user };
+    
+    return { success: false, message: 'Invalid email or password.' };
   }
 
-  /**
-   * Fast Demo Login for instant review
-   */
-  loginAsDemo() {
-    const demoUser = {
-      id: 'usr_demo_101',
-      name: 'Alex Morgan',
-      email: 'alex.morgan@taskmanager.io',
-      avatarInitials: 'AM',
-      role: 'Lead Architect',
-      createdAt: new Date().toISOString()
-    };
-    this.saveSession(demoUser);
-    return { success: true, user: demoUser };
-  }
+  register({ name, email, password, role = 'user', adminKey = '' }) {
+    const users = this.getRegisteredUsers();
+    const cleanEmail = email.trim().toLowerCase();
 
-  /**
-   * Register new user after email validation & OTP step
-   */
-  register(name, email, password) {
-    const valResult = window.emailValidator.validate(email);
-    if (!valResult.isValid) {
-      return { success: false, message: valResult.error };
+    if (users.some(u => u.email.toLowerCase() === cleanEmail)) {
+      return { success: false, message: 'An account with this email already exists.' };
     }
 
-    if (!name || name.trim().length < 2) {
-      return { success: false, message: 'Full name is required (min 2 characters)' };
-    }
-
-    if (!password || password.length < 6) {
-      return { success: false, message: 'Password must be at least 6 characters' };
+    let finalRole = 'user';
+    if (role === 'admin') {
+      if (adminKey !== 'admin2024') {
+        return { success: false, message: 'Invalid Admin Security Key.' };
+      }
+      finalRole = 'admin';
     }
 
     const newUser = {
-      id: 'usr_' + Math.random().toString(36).substr(2, 9),
+      id: 'usr-' + Date.now(),
       name: name.trim(),
-      email: email.toLowerCase(),
-      avatarInitials: name.trim().split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase(),
-      role: 'Member',
-      createdAt: new Date().toISOString()
+      email: cleanEmail,
+      password: password,
+      role: finalRole,
+      avatarInitials: name.trim().slice(0, 2).toUpperCase()
     };
 
-    this.saveSession(newUser);
-    return { success: true, user: newUser };
+    users.push(newUser);
+    localStorage.setItem(this.usersKey, JSON.stringify(users));
+
+    // Auto login
+    const sessionUser = {
+      id: newUser.id,
+      name: newUser.name,
+      email: newUser.email,
+      role: newUser.role,
+      avatarInitials: newUser.avatarInitials
+    };
+    localStorage.setItem(this.userKey, JSON.stringify(sessionUser));
+
+    return { success: true, user: sessionUser };
   }
 
-  /**
-   * Log out current user and redirect to login page
-   */
   logout() {
-    this.saveSession(null);
+    localStorage.removeItem(this.userKey);
     window.location.href = 'login.html';
+  }
+
+  requireAuth() {
+    if (!this.isAuthenticated()) {
+      window.location.href = 'login.html';
+    }
+  }
+
+  requireAdmin() {
+    this.requireAuth();
+    if (!this.isAdmin()) {
+      alert('Access Denied: Admin privileges required.');
+      window.location.href = 'index.html';
+    }
   }
 }
 

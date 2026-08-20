@@ -1,64 +1,79 @@
-# TaskFlow Pro — Task Manager Web App
+# NexMart — E-Commerce Web Application
 
-A modern, responsive task management application built with HTML, CSS, and JavaScript.  
-Features glassmorphic UI, email validation, Kanban board, drag-and-drop, and real-time activity feed.
+A modern, responsive e-commerce application built with HTML5, CSS3 (Glassmorphism & CSS Variables), and Vanilla JavaScript (ES6+).  
+Features role-based authentication (Customer & Admin), product catalog management, instant shopping cart engine, 3-step checkout wizard, and real-time order tracking timeline.
 
-## 🚀 Features
-- **Kanban Board** with drag-and-drop task cards
-- **Email Authentication** with RFC 5322 validation
-- **Separate Login & Register** pages
-- **Analytics Dashboard** with sprint progress
-- **Real-Time Activity Feed** simulation
-- **Dark / Light Theme** toggle
-- **Fully Responsive** — desktop and mobile optimized
+---
 
-## 🛠 Tech Stack
-- HTML5, CSS3 (Glassmorphism + CSS Variables)
-- Vanilla JavaScript (ES6+)
-- LocalStorage for data persistence
-- Google Fonts (Outfit, Plus Jakarta Sans)
-- Font Awesome 6 Icons
+## 🚀 Key Features
 
-## 🌐 Deployment on Render
+### 🛍️ Customer Experience
+- **Interactive Storefront**: Filter by categories (*Electronics*, *Gaming*, *Wearables*, *Setup*), instant search, and sort by price or rating.
+- **Product Details**: Modal view with high-res product photos, ratings, stock indicators, and quantity selectors.
+- **Shopping Cart Drawer**: Real-time quantity adjustments, subtotal, 8% tax calculation, free shipping threshold ($150+), and coupon code support (`NEX10`, `VIP20`).
+- **3-Step Checkout Wizard**: Shipping details form and payment options.
+- **Visual Order Tracking Timeline**: Real-time progress bar tracking order states: `Placed → Confirmed → Shipped → Delivered`.
 
-This app is configured as a **Static Site** on [Render](https://render.com).
+### 🛡️ Admin Management Portal
+- **KPI Metrics Dashboard**: Live store statistics (Total Revenue, Orders Count, Product Count, Low Stock Alerts).
+- **Product CRUD Engine**: Add new products, update prices/inventory, and remove items with instant catalog sync.
+- **Order Fulfillment Controller**: Update order fulfillment statuses to trigger instant updates on customer tracking timelines.
 
-### Steps:
-1. Push this repo to GitHub
-2. Go to [render.com](https://render.com) → **New** → **Static Site**
-3. Connect your GitHub repository
-4. Configure:
-   - **Build Command**: *(leave empty)*
-   - **Publish Directory**: `.`
-5. Click **Deploy** — your site will be live in ~1 minute!
+### 🔐 Authentication & Security
+- **Role-Based Access Control (RBAC)**: Distinct permissions for **User** vs **Admin**.
+- **Admin Passphrase Verification**: Security key requirement (`admin2024`) for Admin registrations.
+- **Quick Demo Login Buttons**: Instant one-click login for testing both User and Admin flows.
 
-> The `render.yaml` blueprint handles all routing and cache headers automatically.
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend**: HTML5, Vanilla CSS (Glassmorphism, CSS Variables, Responsive Grid), Vanilla JavaScript (ES6 Modules & Classes).
+- **State & Persistence**: LocalStorage API for products, users, cart, and order states.
+- **Design & Typography**: Google Fonts (`Outfit`, `Plus Jakarta Sans`), Font Awesome 6 Icons.
+- **Deployment**: Render Static Site (`render.yaml` blueprint included).
+
+---
+
+## 🔑 Quick Demo Accounts
+
+| Role | Email | Password | Admin Key |
+|---|---|---|---|
+| **Demo User** | `demo@nexmart.com` | `user123` | N/A |
+| **Demo Admin** | `admin@nexmart.com` | `admin123` | `admin2024` |
+
+---
 
 ## 📁 Project Structure
+
 ```
 taskmanger/
-├── index.html          # Main dashboard (protected, requires login)
-├── login.html          # Login page
-├── register.html       # Registration page
-├── render.yaml         # Render deployment config
+├── index.html            # Main Storefront & Product Catalog
+├── login.html            # Authentication & Demo Logins
+├── register.html         # User Registration & Admin Key validation
+├── orders.html           # Order History & Visual Tracking Timeline
+├── admin.html            # Admin Control Panel & Product/Order Management
+├── render.yaml           # Deployment configuration for Render
 ├── css/
-│   └── styles.css      # Full glassmorphic stylesheet
-└── js/
-    ├── app.js          # Main app orchestrator
-    ├── auth.js         # Auth manager & route guards
-    ├── tasks.js        # Task CRUD engine
-    ├── email-validator.js  # RFC 5322 email validator
-    └── websocket-sim.js    # Live activity feed simulator
+│   └── styles.css        # Full glassmorphic design system
+├── js/
+│   ├── products.js       # Product Store, seed dataset & filter engine
+│   ├── auth.js           # Auth manager & Role-based route guards
+│   ├── cart.js           # Shopping cart manager & totals calculator
+│   ├── orders.js         # Order processing engine
+│   ├── admin.js          # Admin dashboard & product/order CRUD
+│   └── app.js            # App orchestrator & toast notifications
+└── images/               # High quality product assets
 ```
 
-## 🔐 Auth Flow
-1. New users → **Register** with a valid email address
-2. Returning users → **Login** with registered credentials
-3. Dashboard is protected — unauthenticated users are redirected to Login
+---
 
-## 📦 Local Development
-Simply open `index.html` in a browser, or serve with Python:
+## 🌐 Local Testing
+
+Simply open `index.html` in any web browser, or serve locally using Python:
+
 ```bash
 python -m http.server 8000
 ```
-Then visit: http://localhost:8000/login.html
+
+Then visit: [http://localhost:8000](http://localhost:8000)

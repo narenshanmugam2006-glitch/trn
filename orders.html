@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders & Order Tracking | NexMart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css?v=10">
+</head>
+<body>
+
+  <div id="app">
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span>NexMart</span>
+      </a>
+
+      <div class="nav-actions">
+        <button class="nav-btn" onclick="window.toggleTheme()">
+          <i class="fa-solid fa-sun" id="theme-toggle-icon"></i>
+        </button>
+        <a href="index.html" class="nav-btn"><i class="fa-solid fa-store"></i> Back to Store</a>
+        <div id="nav-user-actions"></div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 1.8rem; font-weight: 800;"><i class="fa-solid fa-truck-fast" style="color: var(--primary);"></i> Order History & Tracking</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Track the real-time fulfillment status of your recent orders.</p>
+      </div>
+
+      <div id="orders-list-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Rendered dynamically -->
+      </div>
+    </main>
+  </div>
+
+  <script src="js/products.js?v=10"></script>
+  <script src="js/auth.js?v=10"></script>
+  <script src="js/cart.js?v=10"></script>
+  <script src="js/orders.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.authManager.requireAuth();
+      renderOrdersPage();
+    });
+
+    function renderOrdersPage() {
+      const user = window.authManager.getCurrentUser();
+      const container = document.getElementById('orders-list-container');
+      if (!user || !container) return;
+
+      const orders = window.orderManager.getUserOrders(user.id);
+
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="background: var(--bg-card); border: var(--glass-border); border-radius: var(--radius-lg); padding: 4rem 2rem;">
+            <i class="fa-solid fa-box-open empty-icon"></i>
+            <h3>No Orders Placed Yet</h3>
+            <p style="margin-bottom: 1.5rem;">Browse our futuristic store and place your first order.</p>
+            <a href="index.html" class="nav-btn nav-btn-primary" style="display: inline-flex;"><i class="fa-solid fa-bag-shopping"></i> Start Shopping</a>
+          </div>
+        `;
+        return;
+      }
+
+      const statusMap = {
+        'Placed': 1,
+        'Confirmed': 2,
+        'Shipped': 3,
+        'Delivered': 4
+      };
+
+      container.innerHTML = orders.map(o => {
+        const stepNum = statusMap[o.status] || 1;
+        return `
+          <div style="background: var(--bg-card); border: var(--glass-border); border-radius: var(--radius-lg); padding: 1.75rem; backdrop-filter: blur(12px);">
+            <!-- Order Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: var(--glass-border); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <span style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">${o.id}</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted); margin-left: 0.75rem;">Placed on ${new Date(o.date).toLocaleDateString()}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="user-role-tag ${o.status === 'Delivered' ? 'admin' : ''}">${o.status}</span>
+                <span style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">$${o.total.toFixed(2)}</span>
+              </div>
+            </div>
+
+            <!-- Order Tracking Timeline -->
+            <div class="timeline">
+              <div class="timeline-step ${stepNum >= 1 ? (stepNum === 1 ? 'active' : 'completed') : ''}">
+                <div class="step-icon"><i class="fa-solid fa-receipt"></i></div>
+                <span class="step-label">Placed</span>
+              </div>
+              <div class="timeline-step ${stepNum >= 2 ? (stepNum === 2 ? 'active' : 'completed') : ''}">
+                <div class="step-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                <span class="step-label">Confirmed</span>
+              </div>
+              <div class="timeline-step ${stepNum >= 3 ? (stepNum === 3 ? 'active' : 'completed') : ''}">
+                <div class="step-icon"><i class="fa-solid fa-truck"></i></div>
+                <span class="step-label">Shipped</span>
+              </div>
+              <div class="timeline-step ${stepNum >= 4 ? (stepNum === 4 ? 'active' : 'completed') : ''}">
+                <div class="step-icon"><i class="fa-solid fa-house-circle-check"></i></div>
+                <span class="step-label">Delivered</span>
+              </div>
+            </div>
+
+            <!-- Items Breakdown -->
+            <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              ${o.items.map(item => `
+                <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-input); padding: 0.75rem 1rem; border-radius: var(--radius-md);">
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <img src="${item.image}" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover;">
+                    <div>
+                      <div style="font-weight: 700; font-size: 0.9rem;">${item.name}</div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">Qty: ${item.qty}</div>
+                    </div>
+                  </div>
+                  <div style="font-weight: 700; color: var(--primary);">$${(item.price * item.qty).toFixed(2)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="margin-top: 1rem; font-size: 0.82rem; color: var(--text-dim); text-align: right;">
+              Shipping to: ${o.shippingAddress.address}, ${o.shippingAddress.city} (${o.shippingAddress.country})
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

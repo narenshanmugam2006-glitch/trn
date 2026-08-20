@@ -2,439 +2,238 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Task Manager Pro | Dashboard</title>
-  <meta name="description" content="Modern responsive task management web application dashboard.">
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexMart | Future Tech & Gear Store</title>
+  <meta name="description" content="Shop the next generation of futuristic tech, accessories, gaming gear, and desk setup accessories with instant ordering and order tracking.">
+
   <!-- Google Fonts & Font Awesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Custom Stylesheet with Cache Busting -->
-  <link rel="stylesheet" href="css/styles.css?v=5">
 
-  <!-- Instant Auth Protection & Route Script -->
-  <script src="js/email-validator.js?v=5"></script>
-  <script src="js/auth.js?v=5"></script>
-  <script>
-    // Enforce authentication check immediately
-    window.authManager.requireAuth();
-  </script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css?v=10">
 </head>
 <body>
 
   <div id="app">
-    <!-- SIDEBAR (DESKTOP) -->
-    <aside class="sidebar" id="sidebar">
-      <div>
-        <div class="brand-container">
-          <div class="brand-logo">
-            <i class="fa-solid fa-layer-group"></i>
-          </div>
-          <span class="brand-name">TaskFlow Pro</span>
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-icon">
+          <i class="fa-solid fa-bolt"></i>
         </div>
+        <span>NexMart</span>
+      </a>
 
-        <ul class="nav-menu">
-          <li class="nav-item active" data-view="kanban">
-            <i class="fa-solid fa-table-columns"></i>
-            <span>Kanban Board</span>
-          </li>
-          <li class="nav-item" data-view="list">
-            <i class="fa-solid fa-list-check"></i>
-            <span>Task List</span>
-          </li>
-          <li class="nav-item" data-view="analytics">
-            <i class="fa-solid fa-chart-pie"></i>
-            <span>Analytics</span>
-          </li>
-          <li class="nav-item" id="open-validator-btn">
-            <i class="fa-solid fa-envelope-circle-check"></i>
-            <span>Email Validator</span>
-          </li>
-        </ul>
+      <!-- Search Input -->
+      <div class="search-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="global-search" class="search-input" placeholder="Search headphones, keyboards, watches, monitors...">
       </div>
 
-      <div>
-        <div class="sidebar-stats">
-          <div class="stat-header">
-            <span>Sprint Progress</span>
-            <span id="sidebar-progress-text">0%</span>
-          </div>
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="sidebar-progress-bar"></div>
-          </div>
+      <!-- Actions -->
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button class="nav-btn" onclick="window.toggleTheme()" title="Toggle Dark/Light Theme">
+          <i class="fa-solid fa-sun" id="theme-toggle-icon"></i>
+        </button>
+
+        <!-- Cart Icon -->
+        <div class="cart-badge-container">
+          <button class="nav-btn" onclick="window.toggleCartDrawer()">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span>Cart</span>
+            <span class="badge cart-badge-count">0</span>
+          </button>
         </div>
 
-        <!-- Logged In User Profile -->
-        <div class="user-profile-badge" id="user-profile-btn" style="justify-content: space-between;">
-          <div style="display: flex; align-items: center; gap: 0.75rem; overflow: hidden;">
-            <div class="user-avatar" id="sidebar-avatar">U</div>
-            <div class="user-details">
-              <span class="user-name" id="sidebar-username">Active User</span>
-              <span class="user-email" id="sidebar-email">loading...</span>
-            </div>
-          </div>
-          <button class="action-icon logout-btn" id="sidebar-logout-btn" title="Log Out" style="color: var(--danger);">
-            <i class="fa-solid fa-right-from-bracket"></i>
-          </button>
+        <!-- Dynamic User Actions -->
+        <div id="nav-user-actions" style="display: flex; align-items: center; gap: 0.75rem;">
+          <!-- Rendered by js/app.js -->
         </div>
       </div>
-    </aside>
+    </header>
 
-    <!-- Instant Inline Sync for User Profile to Prevent Caching Delay -->
-    <script>
-      (function syncUserNow() {
-        try {
-          var u = JSON.parse(localStorage.getItem('taskmanager_user'));
-          if (u) {
-            document.getElementById('sidebar-username').textContent = u.name || 'Logged User';
-            document.getElementById('sidebar-email').textContent = u.email || 'user@example.com';
-            document.getElementById('sidebar-avatar').textContent = u.avatarInitials || (u.name ? u.name[0].toUpperCase() : 'U');
-          }
-        } catch(e) {}
-      })();
-    </script>
-
-    <!-- MAIN CONTENT WRAPPER -->
-    <main class="main-layout">
-      <!-- HEADER -->
-      <header class="header">
-        <div class="header-left">
-          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <h1 class="header-title" id="page-title">Kanban Board</h1>
-        </div>
-
-        <div class="header-right">
-          <!-- Global Search -->
-          <div class="search-box">
-            <i class="fa-solid fa-search"></i>
-            <input type="text" id="global-search" placeholder="Search tasks, tags...">
-          </div>
-
-          <!-- Real-Time WebSocket Toggle -->
-          <button class="icon-btn" id="ws-toggle-btn" title="Toggle Live Sync">
-            <i class="fa-solid fa-wifi" style="color: var(--success);"></i>
-          </button>
-
-          <!-- Theme Toggle Button -->
-          <button class="icon-btn" id="theme-toggle-btn" title="Toggle Dark/Light Mode">
-            <i class="fa-solid fa-moon"></i>
-          </button>
-
-          <!-- Header Logout Button -->
-          <button class="icon-btn logout-btn" id="header-logout-btn" title="Log Out">
-            <i class="fa-solid fa-right-from-bracket" style="color: var(--danger);"></i>
-          </button>
-
-          <!-- Create Task Button -->
-          <button class="btn-primary" id="open-create-task-btn" onclick="window.openNewTaskModal('todo')">
-            <i class="fa-solid fa-plus"></i>
-            <span class="desktop-only">New Task</span>
-          </button>
-        </div>
-      </header>
-
-      <!-- VIEW CONTAINER -->
-      <div class="view-container">
-
-        <!-- CONTROLS & FILTER BAR -->
-        <div class="controls-bar">
-          <div class="filter-group">
-            <span class="chip-filter active" data-category="all">All Tasks</span>
-            <span class="chip-filter" data-category="work">Work</span>
-            <span class="chip-filter" data-category="personal">Personal</span>
-            <span class="chip-filter" data-category="design">Design</span>
-            <span class="chip-filter" data-category="dev">Development</span>
-            <span class="chip-filter" data-category="urgent">Urgent</span>
-          </div>
-
-          <div class="view-switcher">
-            <button class="view-btn active" data-view="kanban">
-              <i class="fa-solid fa-grip-vertical"></i> Board
+    <!-- MAIN STOREFRONT CONTENT -->
+    <main class="main-content">
+      
+      <!-- Hero Banner -->
+      <section class="hero-banner">
+        <div class="hero-text">
+          <h1>Next-Gen Tech & Workstation Gear</h1>
+          <p>Elevate your productivity with high-performance audio, gaming peripherals, smart wearables, and sleek setup accessories.</p>
+          <div style="display: flex; gap: 1rem;">
+            <button class="nav-btn nav-btn-primary" onclick="document.getElementById('products-grid').scrollIntoView({behavior: 'smooth'})">
+              <i class="fa-solid fa-bag-shopping"></i> Shop Now
             </button>
-            <button class="view-btn" data-view="list">
-              <i class="fa-solid fa-bars-staggered"></i> List
-            </button>
-            <button class="view-btn" data-view="analytics">
-              <i class="fa-solid fa-chart-column"></i> Metrics
-            </button>
+            <a href="orders.html" class="nav-btn">
+              <i class="fa-solid fa-truck-fast"></i> Track Order
+            </a>
           </div>
         </div>
+      </section>
 
-        <!-- 1. KANBAN BOARD VIEW -->
-        <div class="view-content active" id="view-kanban">
-          <div class="kanban-board">
-            
-            <!-- Column 1: To Do -->
-            <div class="kanban-column" data-status="todo">
-              <div class="column-header">
-                <div class="column-title">
-                  <span class="status-dot status-todo"></span>
-                  <span>To Do</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <span class="task-count" id="count-todo">0</span>
-                  <button class="action-icon" onclick="window.openNewTaskModal('todo')" title="Add Task to To Do">
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="task-list-column" id="list-todo"></div>
-            </div>
+      <!-- Category Filter Chips -->
+      <div class="filter-bar">
+        <button class="filter-chip active" data-category="All"><i class="fa-solid fa-border-all"></i> All Products</button>
+        <button class="filter-chip" data-category="Electronics"><i class="fa-solid fa-headphones"></i> Electronics</button>
+        <button class="filter-chip" data-category="Gaming"><i class="fa-solid fa-gamepad"></i> Gaming</button>
+        <button class="filter-chip" data-category="Accessories"><i class="fa-solid fa-clock"></i> Wearables</button>
+        <button class="filter-chip" data-category="Setup"><i class="fa-solid fa-desktop"></i> Setup & Desk</button>
+      </div>
 
-            <!-- Column 2: In Progress -->
-            <div class="kanban-column" data-status="inprogress">
-              <div class="column-header">
-                <div class="column-title">
-                  <span class="status-dot status-inprogress"></span>
-                  <span>In Progress</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <span class="task-count" id="count-inprogress">0</span>
-                  <button class="action-icon" onclick="window.openNewTaskModal('inprogress')" title="Add Task to In Progress">
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="task-list-column" id="list-inprogress"></div>
-            </div>
-
-            <!-- Column 3: Under Review -->
-            <div class="kanban-column" data-status="review">
-              <div class="column-header">
-                <div class="column-title">
-                  <span class="status-dot status-review"></span>
-                  <span>Under Review</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <span class="task-count" id="count-review">0</span>
-                  <button class="action-icon" onclick="window.openNewTaskModal('review')" title="Add Task to Under Review">
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="task-list-column" id="list-review"></div>
-            </div>
-
-            <!-- Column 4: Completed -->
-            <div class="kanban-column" data-status="completed">
-              <div class="column-header">
-                <div class="column-title">
-                  <span class="status-dot status-completed"></span>
-                  <span>Completed</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <span class="task-count" id="count-completed">0</span>
-                  <button class="action-icon" onclick="window.openNewTaskModal('completed')" title="Add Task to Completed">
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="task-list-column" id="list-completed"></div>
-            </div>
-
-          </div>
+      <!-- Products Grid Section -->
+      <div style="margin-top: 1.5rem;">
+        <div class="products-section-header">
+          <h2 class="section-title"><i class="fa-solid fa-fire-flame-curved" style="color: var(--primary);"></i> Featured Collection</h2>
+          <select id="catalog-sort" class="sort-select">
+            <option value="default">Sort by: Recommended</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
         </div>
 
-        <!-- 2. COMPACT LIST VIEW -->
-        <div class="view-content" id="view-list">
-          <div class="list-view-container" id="list-view-container">
-            <!-- Rendered dynamically -->
-          </div>
+        <div class="products-grid" id="products-grid">
+          <!-- Rendered by js/app.js -->
         </div>
-
-        <!-- 3. ANALYTICS DASHBOARD VIEW -->
-        <div class="view-content" id="view-analytics">
-          <div class="analytics-grid">
-            <div class="stat-card">
-              <div class="stat-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--primary);">
-                <i class="fa-solid fa-list-check"></i>
-              </div>
-              <div>
-                <div class="stat-val" id="stat-total">0</div>
-                <div class="stat-label">Total Tasks</div>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);">
-                <i class="fa-solid fa-circle-check"></i>
-              </div>
-              <div>
-                <div class="stat-val" id="stat-completed">0</div>
-                <div class="stat-label">Completed</div>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--warning);">
-                <i class="fa-solid fa-spinner"></i>
-              </div>
-              <div>
-                <div class="stat-val" id="stat-in-progress">0</div>
-                <div class="stat-label">In Progress</div>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon" style="background: rgba(244, 63, 94, 0.15); color: var(--danger);">
-                <i class="fa-solid fa-clock-rotate-left"></i>
-              </div>
-              <div>
-                <div class="stat-val" id="stat-overdue">0</div>
-                <div class="stat-label">Overdue Tasks</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Activity Feed Container -->
-          <div class="activity-feed">
-            <div class="activity-feed-title">
-              <span><i class="fa-solid fa-bolt" style="color: var(--warning); margin-right: 0.5rem;"></i> Real-Time Activity Log</span>
-              <span style="font-size: 0.78rem; font-weight: 500; color: var(--success);"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> Live Sync</span>
-            </div>
-            <div class="activity-list" id="activity-list">
-              <!-- Rendered by websocket-sim -->
-            </div>
-          </div>
-        </div>
-
       </div>
     </main>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="mobile-bottom-nav">
-      <div class="mobile-nav-item active" data-view="kanban">
-        <i class="fa-solid fa-table-columns"></i>
-        <span>Board</span>
-      </div>
-      <div class="mobile-nav-item" data-view="list">
-        <i class="fa-solid fa-list-check"></i>
-        <span>List</span>
-      </div>
-      <div class="mobile-nav-item" data-view="analytics">
-        <i class="fa-solid fa-chart-pie"></i>
-        <span>Stats</span>
-      </div>
-      <div class="mobile-nav-item" id="mobile-logout-btn">
-        <i class="fa-solid fa-right-from-bracket"></i>
-        <span>Log Out</span>
-      </div>
-    </nav>
-
-    <!-- FLOATING ACTION BUTTON (MOBILE) -->
-    <button class="fab" id="fab-add-task" onclick="window.openNewTaskModal('todo')" aria-label="Add Task">
-      <i class="fa-solid fa-plus"></i>
-    </button>
-  </div>
-
-  <!-- MODAL 1: CREATE / EDIT TASK MODAL -->
-  <div class="modal-overlay" id="task-modal">
-    <div class="modal-card">
-      <button class="modal-close" id="close-task-modal">&times;</button>
-      <div class="modal-title" id="task-modal-title">Create New Task</div>
-      <div class="modal-subtitle">Fill in details for your task</div>
-
-      <form id="task-form" onsubmit="window.handleSaveTaskSubmit(event)">
-        <input type="hidden" id="task-id">
-
-        <div class="form-group">
-          <label class="form-label">Task Title</label>
-          <input type="text" id="task-title" class="form-input" placeholder="e.g. Redesign Dashboard UI" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Description</label>
-          <textarea id="task-desc" class="form-textarea" rows="3" placeholder="Provide context and requirements..."></textarea>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-          <div class="form-group">
-            <label class="form-label">Category</label>
-            <select id="task-category" class="form-select">
-              <option value="work">Work</option>
-              <option value="personal">Personal</option>
-              <option value="design">Design</option>
-              <option value="dev">Development</option>
-              <option value="urgent">Urgent</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Priority</label>
-            <select id="task-priority" class="form-select">
-              <option value="low">Low</option>
-              <option value="medium" selected>Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-          <div class="form-group">
-            <label class="form-label">Status</label>
-            <select id="task-status" class="form-select">
-              <option value="todo">To Do</option>
-              <option value="inprogress">In Progress</option>
-              <option value="review">Under Review</option>
-              <option value="completed">Completed</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Due Date</label>
-            <input type="date" id="task-date" class="form-input">
-          </div>
-        </div>
-
-        <!-- Subtasks Section -->
-        <div class="form-group">
-          <label class="form-label">Subtasks Checklist</label>
-          <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
-            <input type="text" id="new-subtask-input" class="form-input" placeholder="Add subtask step...">
-            <button type="button" id="add-subtask-btn" class="btn-secondary" style="padding: 0.5rem 0.85rem;">Add</button>
-          </div>
-          <div id="subtasks-container" style="display: flex; flex-direction: column; gap: 0.4rem; max-height: 120px; overflow-y: auto;"></div>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
-          <button type="button" class="btn-secondary" id="cancel-task-btn">Cancel</button>
-          <button type="submit" class="btn-primary" id="save-task-btn">Save Task</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 2: EMAIL VALIDATOR INTERACTIVE DEMO TOOL -->
-  <div class="modal-overlay" id="validator-modal">
-    <div class="modal-card">
-      <button class="modal-close" id="close-validator-modal">&times;</button>
-      <div class="modal-title"><i class="fa-solid fa-envelope-circle-check" style="color: var(--primary);"></i> Standalone Email Authenticator</div>
-      <div class="modal-subtitle">Test any email address against RFC syntax rules, disposable domain list, and typo suggestions.</div>
-
-      <div class="form-group">
-        <label class="form-label">Enter Email to Validate</label>
-        <input type="email" id="standalone-email-input" class="form-input" placeholder="e.g. user@gmal.com or temp@mailinator.com">
+    <!-- CART SIDE DRAWER -->
+    <div class="cart-drawer" id="cart-drawer">
+      <div class="drawer-header">
+        <h3 class="drawer-title"><i class="fa-solid fa-bag-shopping" style="color: var(--primary);"></i> Your Shopping Cart</h3>
+        <button class="modal-close" onclick="window.toggleCartDrawer()">&times;</button>
       </div>
 
-      <!-- Live Test Results Box -->
-      <div id="validator-results" style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-top: 1rem;">
-        <div style="font-weight: 700; margin-bottom: 0.5rem;" id="v-status-title">Awaiting Email Input...</div>
-        <div style="font-size: 0.85rem; color: var(--text-secondary);" id="v-status-desc">Type an email address above to trigger instant authentication tests.</div>
+      <div class="cart-items-list" id="cart-items-list">
+        <!-- Rendered by js/app.js -->
+      </div>
+
+      <div class="drawer-footer">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Est. Shipping</span>
+          <span id="cart-shipping">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Est. Tax (8%)</span>
+          <span id="cart-tax">$0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="cart-total" style="color: var(--primary);">$0.00</span>
+        </div>
+
+        <button class="checkout-btn" onclick="window.openCheckoutModal()">
+          <span>Proceed to Checkout</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
       </div>
     </div>
+
+    <!-- MODAL 1: PRODUCT DETAIL MODAL -->
+    <div class="modal-overlay" id="product-detail-modal">
+      <div class="modal-card" style="max-width: 720px;">
+        <button class="modal-close" onclick="window.closeProductDetailModal()">&times;</button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center;">
+          <img id="modal-prod-img" src="" style="width: 100%; height: 260px; object-fit: cover; border-radius: var(--radius-md);">
+          <div>
+            <span class="user-role-tag" id="modal-prod-category">Category</span>
+            <h2 id="modal-prod-title" style="font-size: 1.4rem; font-weight: 800; margin: 0.5rem 0;">Product Title</h2>
+            <div style="color: var(--warning); font-size: 0.85rem; margin-bottom: 0.5rem;" id="modal-prod-rating">★ 4.8</div>
+            <p id="modal-prod-desc" style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">Product description goes here.</p>
+            <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;" id="modal-prod-price">$0.00</div>
+            
+            <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem;">
+              <input type="number" id="modal-prod-qty" class="form-input" value="1" min="1" max="10" style="width: 70px; text-align: center;">
+              <button class="nav-btn nav-btn-primary" id="modal-add-cart-btn" style="flex: 1; justify-content: center; padding: 0.75rem;">
+                <i class="fa-solid fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--success);" id="modal-prod-stock">In Stock</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: CHECKOUT WIZARD MODAL -->
+    <div class="modal-overlay" id="checkout-modal">
+      <div class="modal-card">
+        <button class="modal-close" onclick="window.closeCheckoutModal()">&times;</button>
+        <h2 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.2rem;"><i class="fa-solid fa-lock" style="color: var(--success);"></i> Secure Checkout</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">Complete your shipping & payment details below.</p>
+
+        <form onsubmit="window.handlePlaceOrderSubmit(event)">
+          <!-- Order Summary Quick Box -->
+          <div style="background: var(--bg-card); border: var(--glass-border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
+            <div style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem;">Order Summary</div>
+            <div id="checkout-items-summary"></div>
+            <div style="border-top: var(--glass-border); padding-top: 0.5rem; margin-top: 0.5rem; display: flex; justify-content: space-between; font-weight: 800; color: var(--primary);">
+              <span>Total Payable</span>
+              <span id="checkout-total-val">$0.00</span>
+            </div>
+          </div>
+
+          <!-- Shipping Form -->
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="checkout-name" class="form-input" placeholder="Alex Johnson" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Shipping Address</label>
+            <input type="text" id="checkout-address" class="form-input" placeholder="123 Tech Boulevard, Suite 400" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <input type="text" id="checkout-city" class="form-input" placeholder="San Francisco" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Postal Code</label>
+              <input type="text" id="checkout-postal" class="form-input" placeholder="94105" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <input type="text" id="checkout-country" class="form-input" value="United States" required>
+            </div>
+          </div>
+
+          <!-- Payment Options -->
+          <div class="form-group">
+            <label class="form-label">Payment Method</label>
+            <div style="display: flex; gap: 1rem; margin-top: 0.3rem;">
+              <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.9rem;">
+                <input type="radio" name="payment-method" value="Credit Card" checked> Credit Card (Simulated)
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.9rem;">
+                <input type="radio" name="payment-method" value="PayPal"> PayPal
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="checkout-btn" style="margin-top: 1.5rem;">
+            <i class="fa-solid fa-check-circle"></i> Place Order Now
+          </button>
+        </form>
+      </div>
+    </div>
+
   </div>
 
-  <!-- TOAST CONTAINER -->
-  <div class="toast-container" id="toast-container"></div>
-
-  <!-- Application Logic Modules with Cache-Busting -->
-  <script src="js/tasks.js?v=4"></script>
-  <script src="js/websocket-sim.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <!-- JS Modules -->
+  <script src="js/products.js?v=10"></script>
+  <script src="js/auth.js?v=10"></script>
+  <script src="js/cart.js?v=10"></script>
+  <script src="js/orders.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
